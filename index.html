@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Prompt Generator | Web Dev Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .input-field { background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; padding: 0.75rem; width: 100%; outline: none; transition: all 0.3s; }
+        .input-field:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
+        .step-card { display: none; }
+        .step-card.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header -->
+    <header class="py-8 text-center">
+        <h1 class="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
+            Master Prompt Builder v2.0
+        </h1>
+        <p class="text-slate-400 mt-2">Configura la identidad de tu proyecto y genera el prompt definitivo.</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4">
+        <div class="glass rounded-[2rem] p-8 shadow-2xl">
+            
+            <!-- Progress Bar -->
+            <div class="flex justify-between mb-10 px-2">
+                <div class="flex flex-col items-center"><div id="dot1" class="w-4 h-4 rounded-full bg-blue-500 mb-2"></div><span class="text-xs text-slate-400">Identidad</span></div>
+                <div class="flex flex-col items-center"><div id="dot2" class="w-4 h-4 rounded-full bg-slate-700 mb-2"></div><span class="text-xs text-slate-400">Estrategia</span></div>
+                <div class="flex flex-col items-center"><div id="dot3" class="w-4 h-4 rounded-full bg-slate-700 mb-2"></div><span class="text-xs text-slate-400">Diseño</span></div>
+                <div class="flex flex-col items-center"><div id="dot4" class="w-4 h-4 rounded-full bg-slate-700 mb-2"></div><span class="text-xs text-slate-400">Resultado</span></div>
+            </div>
+
+            <form id="promptForm">
+                <!-- Paso 1: Identidad Básica -->
+                <div class="step-card active" id="step1">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="briefcase" class="text-blue-400"></i> Identidad de Marca
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Nombre de la Empresa</label>
+                            <input type="text" id="brandName" class="input-field" placeholder="Ej. ArqNova Studio">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Rubro / Industria</label>
+                            <input type="text" id="industry" class="input-field" placeholder="Ej. Arquitectura Sustentable">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Slogan</label>
+                            <input type="text" id="slogan" class="input-field" placeholder="Ej. Espacios que inspiran">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">URL del Logo (Opcional)</label>
+                            <input type="text" id="logoUrl" class="input-field" placeholder="https://link-a-tu-logo.png">
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium mb-2">Descripción de Identidad</label>
+                        <textarea id="identityDesc" class="input-field h-24" placeholder="Describe brevemente la esencia de la marca..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Estrategia y Marketing -->
+                <div class="step-card" id="step2">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="target" class="text-blue-400"></i> Estrategia de Conversión
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">1. ¿Cuál es el objetivo principal?</label>
+                            <input type="text" id="q1" class="input-field" placeholder="Ej. Captar leads para reformas">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">2. ¿Quién es el cliente ideal?</label>
+                            <input type="text" id="q2" class="input-field" placeholder="Ej. Familias jóvenes buscando su primer hogar">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">3. Propuesta Única de Valor</label>
+                            <input type="text" id="q3" class="input-field" placeholder="Ej. Diseñamos en 3D antes de construir">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">4. 3 Beneficios Clave (separados por coma)</label>
+                            <input type="text" id="q4" class="input-field" placeholder="Ej. Rapidez, Garantía, Bajo Costo">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">5. Tono de Comunicación</label>
+                            <select id="q5" class="input-field">
+                                <option>Profesional y Elegante</option>
+                                <option>Moderno y Disruptivo</option>
+                                <option>Cercano y Amigable</option>
+                                <option>Minimalista y Directo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso 3: Diseño y Contacto -->
+                <div class="step-card" id="step3">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="palette" class="text-blue-400"></i> Diseño y Contacto
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Color Primario</label>
+                            <input type="color" id="colPrim" class="h-12 w-full bg-transparent border-none cursor-pointer" value="#0f172a">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Secundario</label>
+                            <input type="color" id="colSec" class="h-12 w-full bg-transparent border-none cursor-pointer" value="#1e293b">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Acento</label>
+                            <input type="color" id="colAcc" class="h-12 w-full bg-transparent border-none cursor-pointer" value="#38bdf8">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">WhatsApp (Número Completo)</label>
+                            <input type="text" id="whatsapp" class="input-field" placeholder="5491122334455">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email</label>
+                            <input type="email" id="email" class="input-field" placeholder="hola@marca.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Instagram (Link)</label>
+                            <input type="text" id="instagram" class="input-field" placeholder="instagram.com/tuperfil">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Dirección Física</label>
+                            <input type="text" id="address" class="input-field" placeholder="Calle Falsa 123, Ciudad">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Bloque de información técnica (Opcional)</label>
+                        <textarea id="infoBlock" class="input-field h-24" placeholder="Pega aquí información técnica del rubro para que la IA la procese..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Paso 4: Resultado -->
+                <div class="step-card" id="step4">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="zap" class="text-yellow-400"></i> ¡Prompt Generado!
+                    </h2>
+                    <p class="text-sm text-slate-400 mb-4">Copia el siguiente texto y pégalo en tu IA favorita.</p>
+                    <div class="relative">
+                        <textarea id="finalPrompt" class="input-field h-80 font-mono text-xs leading-relaxed" readonly></textarea>
+                        <button type="button" onclick="copyPrompt()" class="absolute top-4 right-4 bg-blue-600 hover:bg-blue-500 p-2 rounded-lg transition-colors">
+                            <i data-lucide="copy" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botones de Navegación -->
+                <div class="mt-10 flex justify-between items-center">
+                    <button type="button" id="prevBtn" class="px-6 py-2 rounded-full border border-slate-600 text-slate-400 hover:bg-slate-800 transition-all hidden">Anterior</button>
+                    <div class="flex-grow"></div>
+                    <button type="button" id="nextBtn" class="px-8 py-3 rounded-full bg-blue-600 text-white font-bold hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/20">
+                        Siguiente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const promptForm = document.getElementById('promptForm');
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateUI();
+            } else if (currentStep === totalSteps) {
+                location.reload(); // Reiniciar
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateUI();
+            }
+        });
+
+        function updateUI() {
+            // Actualizar tarjetas
+            document.querySelectorAll('.step-card').forEach((card, idx) => {
+                card.classList.toggle('active', idx + 1 === currentStep);
+            });
+
+            // Actualizar puntos de progreso
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                if (i <= currentStep) {
+                    dot.classList.replace('bg-slate-700', 'bg-blue-500');
+                } else {
+                    dot.classList.replace('bg-blue-500', 'bg-slate-700');
+                }
+            }
+
+            // Cambiar textos de botones
+            prevBtn.classList.toggle('hidden', currentStep === 1 || currentStep === 4);
+            
+            if (currentStep === 3) {
+                nextBtn.innerText = "Generar Prompt Maestro";
+                nextBtn.classList.replace('bg-blue-600', 'bg-emerald-600');
+            } else if (currentStep === 4) {
+                nextBtn.innerText = "Crear Nuevo";
+                nextBtn.classList.replace('bg-emerald-600', 'bg-blue-600');
+                generateFinalPrompt();
+            } else {
+                nextBtn.innerText = "Siguiente";
+                nextBtn.classList.replace('bg-emerald-600', 'bg-blue-600');
+            }
+        }
+
+        function generateFinalPrompt() {
+            const data = {
+                brand: document.getElementById('brandName').value || "[MARCA]",
+                industry: document.getElementById('industry').value || "[RUBRO]",
+                slogan: document.getElementById('slogan').value || "[SLOGAN]",
+                logo: document.getElementById('logoUrl').value || "Logo Placeholder",
+                identity: document.getElementById('identityDesc').value,
+                q1: document.getElementById('q1').value,
+                q2: document.getElementById('q2').value,
+                q3: document.getElementById('q3').value,
+                q4: document.getElementById('q4').value,
+                q5: document.getElementById('q5').value,
+                c1: document.getElementById('colPrim').value,
+                c2: document.getElementById('colSec').value,
+                c3: document.getElementById('colAcc').value,
+                whatsapp: document.getElementById('whatsapp').value,
+                email: document.getElementById('email').value,
+                social: document.getElementById('instagram').value,
+                address: document.getElementById('address').value,
+                info: document.getElementById('infoBlock').value
+            };
+
+            const prompt = `Actúa como un Desarrollador Web Senior y Diseñador UI/UX experto en conversiones.
+Necesito que programes una Landing Page (Single Page Application) en un solo archivo HTML basado en esta información estratégica:
+
+### 🎯 CONTEXTO ESTRATÉGICO Y MARKETING:
+1. Objetivo: ${data.q1}
+2. Cliente Ideal: ${data.q2}
+3. Propuesta Única de Valor: ${data.q3}
+4. Beneficios: ${data.q4}
+5. Tono de Marca: ${data.q5}
+6. Identidad de la Marca: ${data.identity}
+
+### 📖 BLOQUE DE INFORMACIÓN TÉCNICA (Contexto adicional):
+${data.info || "No se proporcionó información adicional."}
+
+### 🎨 ESPECIFICACIONES DE MARCA:
+- Nombre: ${data.brand}
+- Slogan: ${data.slogan}
+- Rubro: ${data.industry}
+- Paleta de Colores: Primario(${data.c1}), Secundario(${data.c2}), Acento(${data.c3}).
+- Estilo UI: Dark Mode Premium, Glassmorphism avanzado, esquinas redondeadas ([3rem]), tipografía Display de impacto.
+
+### 🏗️ REQUERIMIENTOS TÉCNICOS (Stack):
+- HTML5, Tailwind CSS (configuración custom en script), Lucide Icons, Google Fonts, Vanilla JS.
+
+### 🛠️ ESTRUCTURA Y SECCIONES:
+1. Navbar: Sticky, efecto blur, logo, links y botón CTA.
+2. Hero: Título gigante (3-4 líneas), subtítulo persuasivo y 2 CTAs.
+3. Métricas: 4 contadores animados con JS basados en el rubro.
+4. Marquesina: Slider infinito de valores con iconos Lucide.
+5. Nosotros: Layout split con beneficios y fotos de equipo (estilo hover).
+6. Clientes/Sectores: Grilla de tarjetas glassmorphism con efectos de elevación.
+7. Servicios: Detalle profundo de servicios basado en el bloque de información técnica.
+8. Footer: Contacto masivo. Botón WhatsApp API, redes y formulario funcional.
+
+### ⚙️ FUNCIONALIDAD:
+- Botón flotante de WhatsApp.
+- Modal de cotización que capture: Nombre, Servicio, Fecha y Mensaje, enviándolo a wa.me/${data.whatsapp}.
+- Animaciones de revelado suave al hacer scroll (IntersectionObserver).
+
+### INSTRUCCIÓN FINAL:
+Genera el código completo en un UNICO archivo HTML. Redacta el COPYWRITING de cada sección para que sea irresistible y profesional usando toda la información técnica y estratégica arriba detallada.`;
+
+            document.getElementById('finalPrompt').value = prompt;
+        }
+
+        async function copyPrompt() {
+            const copyText = document.getElementById("finalPrompt");
+            copyText.select();
+            document.execCommand("copy");
+            
+            const btn = document.querySelector('[onclick="copyPrompt()"]');
+            const originalIcon = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="check" class="text-emerald-400"></i>';
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                btn.innerHTML = originalIcon;
+                lucide.createIcons();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
